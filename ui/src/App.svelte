@@ -2,6 +2,7 @@
   import Logo from './Logo.svelte';
   import * as engine from './engine.js';
   import { BOOKS, FIELDS, PRESETS, PROBLEMS, make, nameOf, newId, rescale } from './fields.js';
+  import { clean } from './clean.js';
   import { api, canLabels, demo } from './api.js';
   import ItemsStep from './ItemsStep.svelte';
   import LabelCanvas from './LabelCanvas.svelte';
@@ -21,6 +22,7 @@
   // The work list lasts as long as the tab does.
   const LIST = 'labelplus-list';
   let list = $state.raw((() => { try { return JSON.parse(sessionStorage.getItem(LIST)) ?? []; } catch { return []; } })());
+  let tidy = $state(saved.tidy ?? true);
   let sheet = $state(0);
   let designs = $state.raw([]);
   let current = $state(saved.current ?? null);
@@ -40,7 +42,9 @@
   const sel = $derived(design.elements.find((e) => e.id === selected));
   const printer = $derived(print.printers[print.printer]);
   // Until there are items, the designer shows sample books.
-  const items = $derived(list.length ? list.map((r) => r.item) : BOOKS);
+  const cleaned = $derived(list.map((r) => clean(r.item)));
+  const dirty = $derived(cleaned.filter((item, i) => item !== list[i].item).length);
+  const items = $derived(!list.length ? BOOKS : tidy ? cleaned : list.map((r) => r.item));
   const at = $derived(Math.min(book, items.length - 1));
   const views = $derived(engine.renderLabel(design, items[at]));
   // Checking every item takes a moment on long lists, so it waits for a pause.
@@ -51,12 +55,12 @@
     return () => clearTimeout(t);
   });
   const findings = $derived(raw
-    .map((f) => ({ ...f, kind: PROBLEMS[f.problem][0], say: PROBLEMS[f.problem][1], el: design.elements.find((e) => e.id === f.id) }))
+    .map((f) => ({ ...f, kind: PROBLEMS[f.problem][0], say: f.chars ? (f.count > 1 ? `has characters the label font cannot print, first ${f.chars}` : `has ${f.chars}, which the label font cannot print`) : PROBLEMS[f.problem][1], el: design.elements.find((e) => e.id === f.id) }))
     .filter((f) => f.el)
     .sort((a, b) => 'bwi'.indexOf(a.kind[0]) - 'bwi'.indexOf(b.kind[0])));
   const flagged = $derived(new Set(findings.filter((f) => f.kind === 'bad').map((f) => f.id)));
   const start = $derived(Math.min(Math.max(0, print.start), per - 1));
-  const jobs = $derived(list.length ? list.flatMap((r) => Array(r.copies).fill(r.item)) : BOOKS);
+  const jobs = $derived(list.length ? list.flatMap((r, i) => Array(r.copies).fill(items[i])) : BOOKS);
   const sheets = $derived(Math.ceil((start + jobs.length) / per));
   const page = $derived(Math.min(sheet, sheets - 1));
   const labels = $derived.by(() => {
@@ -71,7 +75,7 @@
   });
 
   $effect(() => {
-    const data = JSON.stringify({ design, part, print, current });
+    const data = JSON.stringify({ design, part, print, current, tidy });
     try { localStorage.setItem(KEY, data); } catch { /* private window */ }
   });
 
@@ -320,7 +324,7 @@
 {#if !canLabels}
   <p class="refuse">Your Koha account cannot make labels. Ask an administrator for the “Create printable labels and barcodes” permission under Tools.</p>
 {:else if view === 'items'}
-  <ItemsStep {list} onadd={addItems} onchange={(l) => (list = l)} onnext={() => (view = 'label')} labels={designs} {stockOf} onlabel={(d) => { openDesign(d); if (current === d.id) view = 'sheet'; }} sheets="{sheets} {sheets === 1 ? 'sheet' : 'sheets'} of {part}" />
+  <ItemsStep {list} onadd={addItems} onchange={(l) => (list = l)} onnext={() => (view = 'label')} labels={designs} first={items[0]} {stockOf} onlabel={(d) => { openDesign(d); if (current === d.id) view = 'sheet'; }} sheets="{sheets} {sheets === 1 ? 'sheet' : 'sheets'} of {part}" />
 {:else}
 <main class={{ printing: view === 'sheet' }}>
   {#if view === 'label'}<section class="fields" aria-label="Fields">
@@ -450,6 +454,8 @@
         <li class="good">{design.elements.length ? 'Everything fits.' : 'The label is blank. Drag a field onto it.'}</li>
       {/each}
     </ul>
+    <label class="tick"><input id="tidy" type="checkbox" bind:checked={tidy} /> Remove non-printing characters from Koha fields</label>
+    <p class="hint">{dirty ? `Found in ${dirty.toLocaleString()} of your ${list.length === 1 ? 'items' : `${list.length.toLocaleString()} items`}. ` : ''}Barcodes are never changed, and neither are your Koha records.</p>
   </section>
 </main>
 {/if}

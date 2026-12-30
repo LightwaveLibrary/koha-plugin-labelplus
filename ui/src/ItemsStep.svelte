@@ -2,7 +2,7 @@
   import { api, canReports, demo } from './api.js';
   import { BOOKS } from './fields.js';
   import SavedLabels from './SavedLabels.svelte';
-  let { list, onadd, onchange, onnext, sheets, labels, stockOf, onlabel } = $props();
+  let { list, onadd, onchange, onnext, sheets, labels, first, stockOf, onlabel } = $props();
 
   let tab = $state('scan');
   let entry = $state('');
@@ -176,7 +176,7 @@
       <p class="hint">Uses {sheets}.</p>
       {#if labels.length}
         <h3>Print with a saved label</h3>
-        <SavedLabels {labels} item={list[0].item} {stockOf} onpick={onlabel} />
+        <SavedLabels {labels} item={first} {stockOf} onpick={onlabel} />
       {/if}
       <div class="scroll">
         <table>

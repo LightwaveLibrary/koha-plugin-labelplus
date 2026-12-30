@@ -24,6 +24,10 @@ If the staff interface enforces a content security policy, add `'wasm-unsafe-eva
 
 A report needs a column named `barcode` or `itemnumber`. Koha's `[[itemnumber|Label]]` form works too. Up to 5,000 rows are used.
 
+## Non-printing characters
+
+"Remove non-printing characters from Koha fields" is on by default. It drops invisible characters, such as control codes and MARC's sorting marks, from the text on labels. It never changes barcodes or Koha records. Letters that the label font lacks still get a warning that names the character.
+
 ## Layout
 
 - `core/`: Rust. Text, barcodes, sheet sizes, checks and PDF. The preview and the PDF use the same outlines.

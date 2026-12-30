@@ -110,8 +110,8 @@ impl Font {
     fn glyph(&self, c: char) -> GlyphId {
         self.face.glyph_index(c).unwrap_or(GlyphId(0))
     }
-    pub fn missing(&self, s: &str) -> bool {
-        s.chars().any(|c| !c.is_whitespace() && self.face.glyph_index(c).is_none())
+    pub fn lacks(&self, c: char) -> bool {
+        !c.is_whitespace() && self.face.glyph_index(c).is_none()
     }
     pub fn width(&self, s: &str, size: f64) -> f64 {
         s.chars().map(|c| self.face.glyph_hor_advance(self.glyph(c)).unwrap_or(0) as f64).sum::<f64>() * self.scale * size

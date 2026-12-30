@@ -80,7 +80,7 @@ pub fn element(e: &Element, item: &Item) -> Laid {
 
 fn set_text(e: &Element, v: &str, w: f64, h: f64, laid: &mut Laid) {
     let f = text::font(e.bold);
-    if f.missing(v) {
+    if v.chars().any(|c| f.lacks(c)) {
         laid.problems.push(Problem::MissingGlyph);
     }
     let fixed = match (e.field, e.split) {
@@ -144,13 +144,26 @@ pub struct Finding {
     /// How many items it affects, and the first of them.
     pub count: usize,
     pub first: usize,
+    /// For a missing glyph, the first such character, named so that staff can look for it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub chars: String,
+}
+
+fn name_missing(e: &Element, item: &Item) -> String {
+    let f = text::font(e.bold);
+    match value(e, item).trim().chars().find(|c| f.lacks(*c)) {
+        // An invisible character would look like nothing, or like an empty box, in the message.
+        Some(c) if c.is_alphanumeric() => format!("“{c}” (U+{:04X})", c as u32),
+        Some(c) => format!("the character U+{:04X}", c as u32),
+        None => String::new(),
+    }
 }
 
 pub fn check(d: &Design, stock: &Stock, items: &[Item]) -> Vec<Finding> {
     let mut out: Vec<Finding> = vec![];
     let mut add = |id: &str, problem, item| match out.iter_mut().find(|f| f.id == id && f.problem == problem) {
         Some(f) => f.count += 1,
-        None => out.push(Finding { id: id.into(), problem, count: 1, first: item }),
+        None => out.push(Finding { id: id.into(), problem, count: 1, first: item, chars: String::new() }),
     };
     for e in &d.elements {
         let edge = e.x.min(e.y).min(stock.w - e.x - e.w).min(stock.h - e.y - e.h);
@@ -169,6 +182,11 @@ pub fn check(d: &Design, stock: &Stock, items: &[Item]) -> Vec<Finding> {
             for p in element(e, item).problems {
                 add(&e.id, p, n);
             }
+        }
+    }
+    for f in out.iter_mut().filter(|f| f.problem == Problem::MissingGlyph) {
+        if let Some(e) = d.elements.iter().find(|e| e.id == f.id) {
+            f.chars = name_missing(e, &items[f.first]);
         }
     }
     out
@@ -208,6 +226,16 @@ mod tests {
                     assert!(x > 7.0 && x < right && y > 7.0 && y < bottom, "{r}: {x} {y}");
                 }
             }
+        }
+    }
+    #[test]
+    fn missing_characters_are_named() {
+        let d = Design { stock: "5160".into(), elements: vec![el("title", "")] };
+        for (title, want) in [("be-- \u{98}Oscar", "the character U+0098"), ("Tao 道", "“道” (U+9053)")] {
+            let item = Item { title: title.into(), ..Item::default() };
+            let f = check(&d, &crate::stock::find("5160").unwrap(), &[Item { title: "Plain".into(), ..Item::default() }, item]);
+            let f = f.iter().find(|f| f.problem == Problem::MissingGlyph).unwrap();
+            assert_eq!((f.chars.as_str(), f.first, f.count), (want, 1, 1));
         }
     }
     #[test]
