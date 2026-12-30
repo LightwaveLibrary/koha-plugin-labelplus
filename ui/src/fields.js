@@ -13,8 +13,9 @@ export const FIELDS = [
   { field: 'itemtype', name: 'Item type', more: true },
   { field: 'collectioncode', name: 'Collection code', more: true },
   { field: 'locationcode', name: 'Location code', more: true },
+  { field: 'image', name: 'Image', file: true },
 ];
-export const nameOf = (e) => (e.field === 'text' ? `“${e.text || 'Empty text'}”` : FIELDS.find((f) => f.field === e.field).name);
+export const nameOf = (e) => (e.field === 'text' ? `“${e.text || 'Empty text'}”` : e.field === 'image' ? `Image ${e.text}`.trim() : FIELDS.find((f) => f.field === e.field).name);
 
 const round = (n) => Math.round(n * 1000) / 1000;
 let n = 0;
@@ -35,6 +36,10 @@ export function make(field, stock, over = {}) {
     w: round(Math.min(stock.w * 0.6, 1.2)), h: round(Math.min(stock.h * 0.88, 0.9)),
   });
   if (field === 'text') Object.assign(base, { text: 'Your text', overflow: 'shrink' });
+  if (field === 'image') {
+    const k = Math.min((stock.w * 0.5) / over.iw, (stock.h * 0.6) / over.ih);
+    Object.assign(base, { opacity: 1, w: round(over.iw * k), h: round(over.ih * k) });
+  }
   const e = { ...base, ...over };
   return { ...e, x: over.x ?? round((stock.w - e.w) / 2), y: over.y ?? round((stock.h - e.h) / 2) };
 }
@@ -70,7 +75,10 @@ export const PRESETS = [
 /** Moves a design to another label size, keeping its proportions. */
 export function rescale(elements, a, b) {
   const kx = b.w / a.w, ky = b.h / a.h, k = Math.min(kx, ky);
-  return elements.map((e) => ({ ...e, x: round(e.x * kx), y: round(e.y * ky), w: round(e.w * kx), h: round(e.h * ky), size: Math.max(5, Math.min(72, Math.round(e.size * k * 2) / 2)) }));
+  return elements.map((e) => e.field === 'image'
+    // A picture keeps its shape, around the same centre.
+    ? { ...e, w: round(e.w * k), h: round(e.h * k), x: round((e.x + e.w / 2) * kx - (e.w * k) / 2), y: round((e.y + e.h / 2) * ky - (e.h * k) / 2) }
+    : ({ ...e, x: round(e.x * kx), y: round(e.y * ky), w: round(e.w * kx), h: round(e.h * ky), size: Math.max(5, Math.min(72, Math.round(e.size * k * 2) / 2)) }));
 }
 
 const lib = 'Maple Street Library';
@@ -103,4 +111,6 @@ export const PROBLEMS = {
   'near-edge': ['warn', 'is very close to the edge, where printers drift'],
   shortened: ['info', 'is shortened with “…”'],
   empty: ['info', 'is empty'],
+  'behind-barcode': ['warn', 'is behind the barcode. Scan a printed test label before you print them all'],
+  'low-res': ['warn', 'has few pixels for this size, so it may print blurry'],
 };

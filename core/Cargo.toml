@@ -8,6 +8,8 @@ description = "Label layout, barcodes and PDF output for Koha Label Plus"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+base64 = "0.22"
+png = "0.18"
 barcoders = "2.0.0"
 miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }

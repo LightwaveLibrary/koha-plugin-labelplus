@@ -81,6 +81,7 @@ main { display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px; border-
 .zoom { display: flex; align-items: center; gap: 10px }
 .side { border-left: 1px solid var(--line) }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; margin-top: 10px }
+input[type=range] { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--mat) }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 44px }
 .nudge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px }
 .nudge button { padding: 0 }

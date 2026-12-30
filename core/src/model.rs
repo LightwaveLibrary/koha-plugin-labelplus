@@ -34,6 +34,7 @@ pub enum Field {
     Volume,
     Copy,
     Text,
+    Image,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize, Serialize)]
@@ -100,6 +101,19 @@ pub struct Element {
     /// Fixed wording, for `Field::Text`.
     #[serde(default)]
     pub text: String,
+    /// For `Field::Image`: a PNG or JPEG data address, and its size in pixels.
+    #[serde(default)]
+    pub image: String,
+    #[serde(default)]
+    pub iw: u32,
+    #[serde(default)]
+    pub ih: u32,
+    #[serde(default = "one")]
+    pub opacity: f64,
+}
+
+fn one() -> f64 {
+    1.0
 }
 
 fn ten() -> f64 {

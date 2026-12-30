@@ -237,6 +237,8 @@ sub add_design {
         my $table = _designs_table();
         my $body  = $c->req->json;
         my $dbh   = C4::Context->dbh;
+        return $c->render( status => 400, openapi => { error => 'An image on this label is not a PNG or JPEG, or is too large' } )
+            if _bad_image( $body->{design} );
         $dbh->do(
             "INSERT INTO `$table` (name, design, updated_by) VALUES (?, ?, ?)", undef,
             $body->{name}, _to_text( $body->{design} ), $c->stash('koha.user')->borrowernumber
@@ -253,6 +255,8 @@ sub update_design {
         my $id    = $c->param('design_id');
         my $body  = $c->req->json;
         my $dbh   = C4::Context->dbh;
+        return $c->render( status => 400, openapi => { error => 'An image on this label is not a PNG or JPEG, or is too large' } )
+            if _bad_image( $body->{design} );
         return $c->render( status => 404, openapi => { error => 'Design not found' } )
             unless $dbh->selectrow_array( "SELECT id FROM `$table` WHERE id = ?", undef, $id );
         $dbh->do(
@@ -271,6 +275,22 @@ sub delete_design {
         return $c->render( status => 404, openapi => { error => 'Design not found' } ) if $gone == 0;
         return $c->render( status => 204, openapi => undef );
     } catch { $c->unhandled_exception($_) };
+}
+
+# Saved labels are shared between staff, so a picture must be plain PNG or JPEG
+# data. That leaves out SVG, which can carry scripts, and links to other sites.
+sub _bad_image {
+    my ($design) = @_;
+    my $elements = $design->{elements} // [];
+    return 1 unless ref $elements eq 'ARRAY';
+    for my $e (@$elements) {
+        return 1 unless ref $e eq 'HASH';
+        my $image = $e->{image} // '';
+        next if $image eq '';
+        return 1 if ref $image || length $image > 1_000_000;
+        return 1 unless $image =~ m{\Adata:image/(?:png|jpeg);base64,[A-Za-z0-9+/]++={0,2}\z};
+    }
+    return 0;
 }
 
 sub _designs_table { return Koha::Plugin::Community::LabelPlus->new->get_qualified_table_name('designs') }

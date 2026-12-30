@@ -2,6 +2,7 @@
   import Logo from './Logo.svelte';
   import * as engine from './engine.js';
   import { BOOKS, FIELDS, PRESETS, PROBLEMS, make, nameOf, newId, rescale } from './fields.js';
+  import { ACCEPT, isPicture, readPicture } from './pictures.js';
   import { clean } from './clean.js';
   import { api, canLabels, demo } from './api.js';
   import ItemsStep from './ItemsStep.svelte';
@@ -63,20 +64,25 @@
   const jobs = $derived(list.length ? list.flatMap((r, i) => Array(r.copies).fill(items[i])) : BOOKS);
   const sheets = $derived(Math.ceil((start + jobs.length) / per));
   const page = $derived(Math.min(sheet, sheets - 1));
+  const art = $derived(views.filter((v) => v.m));
   const labels = $derived.by(() => {
     if (view !== 'sheet') return [];
     const seen = new Map();
     return Array.from({ length: per }, (_, slot) => {
       const item = jobs[page * per + slot - start];
-      if (!item) return '';
+      if (!item) return null;
       if (!seen.has(item)) seen.set(item, engine.renderLabel(design, item).map((v) => v.d).join(''));
       return seen.get(item);
     });
   });
 
+  // Pictures make this large, so it waits for a pause in the dragging.
+  let keep = () => {};
   $effect(() => {
-    const data = JSON.stringify({ design, part, print, current, tidy });
-    try { localStorage.setItem(KEY, data); } catch { /* private window */ }
+    const now = { design, part, print: $state.snapshot(print), current, tidy };
+    keep = () => { keep = () => {}; try { localStorage.setItem(KEY, JSON.stringify(now)); } catch { /* full or private */ } };
+    const t = setTimeout(() => keep(), 250);
+    return () => clearTimeout(t);
   });
 
   $effect(() => {
@@ -103,7 +109,7 @@
     if (!stockOf(d.design?.stock) || !Array.isArray(d.design.elements)) { note = 'This label uses a sheet size that this version does not know.'; return; }
     begin();
     if (d.design.stock !== stock.id) print.start = 0;
-    design = { stock: d.design.stock, elements: d.design.elements };
+    design = { stock: d.design.stock, elements: d.design.elements.filter((e) => e.field !== 'image' || isPicture(e.image)) };
     part = stockOf(design.stock).parts.includes(d.design.part) ? d.design.part : design.stock;
     current = d.id; selected = null; naming = null;
   }
@@ -151,11 +157,18 @@
 
   const patch = (id, p) => { design = { ...design, elements: design.elements.map((e) => (e.id === id ? { ...e, ...p } : e)) }; };
   const set = (p, key = '') => { if (sel) { begin(key && `${sel.id}${key}`); patch(sel.id, p); } };
-  const setNumber = (k, v, lo, hi) => { v = parseFloat(v); if (Number.isFinite(v)) set({ [k]: Math.min(hi, Math.max(lo, v)) }, k); };
+  const setNumber = (k, v, lo, hi) => {
+    v = parseFloat(v);
+    if (!Number.isFinite(v)) return;
+    v = Math.min(hi, Math.max(lo, v));
+    const r3 = (n) => Math.round(n * 1000) / 1000;
+    const both = sel.field === 'image' && { w: { h: r3((v * sel.h) / sel.w) }, h: { w: r3((v * sel.w) / sel.h) } }[k];
+    set({ [k]: v, ...both }, k);
+  };
 
-  function add(field, at) {
+  function add(field, at, over) {
     begin();
-    let e = make(field, stock);
+    let e = make(field, stock, over);
     if (at) {
       const keep = (v, len, max) => Math.round(Math.max(0, Math.min(max - len, v - len / 2)) * 1000) / 1000;
       e = { ...e, x: keep(at.x, e.w, stock.w), y: keep(at.y, e.h, stock.h) };
@@ -163,6 +176,22 @@
     design = { ...design, elements: [...design.elements, e] };
     selected = e.id;
     editing = field === 'text' ? e.id : null;
+  }
+  let chooser = $state(), swapping = false;
+  const choose = (swap) => { swapping = swap; chooser.click(); };
+  async function picture(file, at, id) {
+    if (!file) return;
+    note = '';
+    try {
+      const got = await readPicture(file);
+      const old = design.elements.find((e) => e.id === id);
+      if (!old) { add('image', at, got); return; }
+      // The new picture takes the old one's place, inside the same box.
+      const side = old.rotate % 180 !== 0, [pw, ph] = side ? [got.ih, got.iw] : [got.iw, got.ih];
+      const k = Math.min(old.w / pw, old.h / ph), r3 = (n) => Math.round(n * 1000) / 1000;
+      begin();
+      patch(id, { ...got, w: r3(pw * k), h: r3(ph * k), x: r3(old.x + (old.w - pw * k) / 2), y: r3(old.y + (old.h - ph * k) / 2) });
+    } catch (e) { note = `The image was not added. ${e.message}`; }
   }
   /** Custom text grows its box downwards as lines are added. */
   function word(id, text) {
@@ -267,7 +296,8 @@
   }
 </script>
 
-<svelte:window onkeydown={keys} />
+<svelte:window onkeydown={keys} onpagehide={() => keep()} />
+<input id="image-file" type="file" accept={ACCEPT} hidden bind:this={chooser} onchange={(ev) => { const f = ev.target.files[0]; ev.target.value = ''; picture(f, null, swapping ? selected : null); }} />
 
 {#snippet num(label, k, lo, hi, step)}
   <label>{label}<input id="f-{k}" type="number" {step} value={sel[k]} onchange={(ev) => setNumber(k, ev.target.value, lo, hi)} /></label>
@@ -330,10 +360,11 @@
   {#if view === 'label'}<section class="fields" aria-label="Fields">
     <h2>Drag onto the label</h2>
     <div class="chips">
-      {#each FIELDS.filter((f) => !f.more || more) as f}
+      {#each FIELDS.filter((f) => !f.file && (!f.more || more)) as f}
         <button class="chip" onpointerdown={(ev) => pull(ev, f)} onclick={() => { if (!swallow) { view = 'label'; add(f.field); } }}>{f.name}</button>
       {/each}
       <button class="plain" onclick={() => (more = !more)}>{more ? 'Fewer fields' : 'More fields'}</button>
+      <button id="add-image" onclick={() => choose(false)}>Add an image…</button>
     </div>
     <h2>Start from</h2>
     <div class="chips">
@@ -354,10 +385,10 @@
 
   <section class="work" aria-label="Preview">
     {#if view === 'label'}
-      <LabelCanvas bind:svg bind:editing onword={word} {stock} elements={design.elements} {views} {selected} {flagged} {zoom}
+      <LabelCanvas bind:svg bind:editing onword={word} onfile={(f, at) => picture(f, at)} {stock} elements={design.elements} {views} {selected} {flagged} {zoom}
         onselect={(id) => (selected = id)} onbegin={() => begin()} onchange={patch} />
     {:else}
-      <SheetView {stock} {labels} {start} outlines={print.outlines} {page} shift={{ x: +printer.x || 0, y: +printer.y || 0 }} onstart={(i) => (print.start = i)} />
+      <SheetView {stock} {labels} {art} {start} outlines={print.outlines} {page} shift={{ x: +printer.x || 0, y: +printer.y || 0 }} onstart={(i) => (print.start = i)} />
     {/if}
     <div class="under">
       {#if view === 'sheet'}
@@ -408,6 +439,10 @@
       {/if}
       {#if sel.field === 'barcode'}
         {@render choice('Barcode type', 'symbology', [['code39', 'Code 39'], ['code128', 'Code 128'], ['codabar', 'Codabar']])}
+      {:else if sel.field === 'image'}
+        <label>Opacity, {Math.round((sel.opacity ?? 1) * 100)}%<input id="f-opacity" type="range" min="5" max="100" step="5" value={Math.round((sel.opacity ?? 1) * 100)} oninput={(ev) => set({ opacity: ev.target.value / 100 }, 'opacity')} /></label>
+        <p class="hint">Images sit behind the text and barcode.</p>
+        <button class="gap" onclick={() => choose(true)}>Replace the image…</button>
       {:else}
         <div class="pair">
           {@render num('Type size, pt', 'size', 4, 144, 0.5)}
@@ -441,7 +476,7 @@
       </div>
     {:else}
       <h2>Fine-tuning</h2>
-      <p class="hint">Click a field on the label to change it. Double-click custom text to retype it. Drag its dots to resize. Arrow keys nudge it by 0.01 in, or 0.05 in with Shift. Hold Alt or Option to drag without snapping.</p>
+      <p class="hint">Click a field on the label to change it. Double-click custom text to retype it. Drag its dots to resize. You can also drop a PNG, JPG or SVG file on the label. Arrow keys nudge it by 0.01 in, or 0.05 in with Shift. Hold Alt or Option to drag without snapping.</p>
     {/if}
 
     <h3>Checked against {items.length === 1 ? 'the' : 'all'} {items.length.toLocaleString()} {list.length ? (items.length === 1 ? 'item' : 'items') : 'sample books'}</h3>

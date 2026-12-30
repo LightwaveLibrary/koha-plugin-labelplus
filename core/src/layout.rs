@@ -10,6 +10,9 @@ const MIN_TYPE: f64 = 4.0;
 const SMALL_TYPE: f64 = 6.0;
 /// Printers drift, so content this close to the edge is at risk.
 const SAFE: f64 = 0.04;
+/// An image fainter than this usually leaves a barcode readable.
+const FAINT: f64 = 0.3;
+const MIN_DENSITY: f64 = 150.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -24,6 +27,8 @@ pub enum Problem {
     OffLabel,
     NearEdge,
     CoversBarcode,
+    BehindBarcode,
+    LowRes,
 }
 
 pub struct Laid {
@@ -46,6 +51,7 @@ fn value<'a>(e: &'a Element, i: &'a Item) -> &'a str {
         Field::Volume => &i.volume,
         Field::Copy => &i.copy,
         Field::Text => &e.text,
+        Field::Image => &e.image,
     }
 }
 
@@ -55,6 +61,14 @@ pub fn element(e: &Element, item: &Item) -> Laid {
     let (w, h) = if e.rotate % 180 == 90 { (bh, bw) } else { (bw, bh) };
     let mut laid = Laid { shape: Shape::default(), problems: vec![] };
     let v = value(e, item).trim();
+    if e.field == Field::Image {
+        if crate::image::place(e).is_none() {
+            laid.problems.push(Problem::Empty);
+        } else if crate::image::density(e) < MIN_DENSITY {
+            laid.problems.push(Problem::LowRes);
+        }
+        return laid;
+    }
     if v.is_empty() {
         laid.problems.push(Problem::Empty);
     } else if e.field == Field::Barcode {
@@ -176,9 +190,12 @@ pub fn check(d: &Design, stock: &Stock, items: &[Item]) -> Vec<Finding> {
             e.x + 0.005 < b.x + b.w && b.x + 0.005 < e.x + e.w && e.y + 0.005 < b.y + b.h && b.y + 0.005 < e.y + e.h
         };
         if d.elements.iter().any(|b| b.field == Field::Barcode && b.id != e.id && hit(b)) {
-            add(&e.id, Problem::CoversBarcode, 0);
+            let faint = e.field == Field::Image && e.opacity <= FAINT + 1e-9;
+            add(&e.id, if faint { Problem::BehindBarcode } else { Problem::CoversBarcode }, 0);
         }
-        for (n, item) in items.iter().enumerate() {
+        // An image is the same on every label.
+        let some = if e.field == Field::Image { &items[..items.len().min(1)] } else { items };
+        for (n, item) in some.iter().enumerate() {
             for p in element(e, item).problems {
                 add(&e.id, p, n);
             }

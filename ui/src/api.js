@@ -47,7 +47,7 @@ const live = {
 
 const KEY = 'labelplus-designs';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? []; } catch { return []; } };
-const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private window */ } };
+const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { throw new Error('This browser has no room left for saved labels. Delete one and try again.'); } };
 const pack = (items, missing = []) => ({ items: structuredClone(items), missing });
 const REPORTS = [
   { id: 1, name: 'Items added in the last 7 days', group: 'Cataloging', likely: true },

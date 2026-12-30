@@ -2,6 +2,7 @@
 //! on-screen preview (SVG path data) and the PDF, so they cannot drift apart.
 //! Designs use inches with y down; shapes use points (1/72 in) with y down.
 pub mod barcode;
+pub mod image;
 pub mod layout;
 pub mod model;
 pub mod pdf;
@@ -25,6 +26,9 @@ pub fn stocks() -> String {
 struct ElementView {
     id: String,
     d: String,
+    /// For an image, the SVG matrix that places a unit square.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    m: Option<[f64; 6]>,
 }
 
 /// Preview of one label: SVG path data per element, in points.
@@ -35,7 +39,12 @@ pub fn render_label(design: &str, item: &str) -> Result<String, JsError> {
     let out: Vec<ElementView> = design
         .elements
         .iter()
-        .map(|e| ElementView { id: e.id.clone(), d: layout::element(e, &item).shape.svg() })
+        .map(|e| ElementView {
+            id: e.id.clone(),
+            d: layout::element(e, &item).shape.svg(),
+            // PDF images start at the bottom, SVG images at the top.
+            m: image::place(e).map(|[a, b, c, d, x, y]| [a, b, -c, -d, x + c, y + d]),
+        })
         .collect();
     serde_json::to_string(&out).map_err(err)
 }

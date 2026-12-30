@@ -1,6 +1,7 @@
 <script>
+  import Pictures from './Pictures.svelte';
   import { nameOf } from './fields.js';
-  let { stock, elements, views, selected, flagged, zoom, onselect, onbegin, onchange, onword, editing = $bindable(null), svg = $bindable() } = $props();
+  let { stock, elements, views, selected, flagged, zoom, onselect, onbegin, onchange, onword, onfile, editing = $bindable(null), svg = $bindable() } = $props();
 
   let boxW = $state(700), boxH = $state(400);
   let guides = $state([]);
@@ -9,6 +10,8 @@
   const scale = $derived(Math.max(40, Math.min((boxW - RULE - 2 * PAD) / stock.w, (boxH - RULE - 2 * PAD) / stock.h)) * zoom);
   const W = $derived(stock.w * scale), H = $derived(stock.h * scale);
   const sel = $derived(elements.find((e) => e.id === selected));
+  // Images lie behind everything else, so a click finds the text on top first.
+  const layers = $derived(elements.toSorted((a, b) => (b.field === 'image') - (a.field === 'image')));
   const typing = $derived(elements.find((e) => e.id === editing && e.field === 'text'));
   const start = (node) => { node.focus({ preventScroll: true }); node.select(); };
   const ticks = (len) => Array.from({ length: Math.floor(len * 8 + 0.001) + 1 }, (_, i) => i);
@@ -32,6 +35,14 @@
     }
     if (best) guides.push({ axis, at: best.t });
     return best?.d ?? 0;
+  }
+
+  function drop(ev) {
+    const file = ev.dataTransfer.files[0];
+    if (!file) return;
+    ev.preventDefault();
+    const r = svg.querySelector('[data-label]').getBoundingClientRect();
+    onfile(file, { x: (ev.clientX - r.left) / scale, y: (ev.clientY - r.top) / scale });
   }
 
   function drag(ev, e, handle) {
@@ -67,6 +78,14 @@
           next[len] = size;
           next[axis] = side ? other : other - size;
         }
+        if (e.field === 'image') {
+          // Keep the picture's shape: the side that grew more leads, and the far corner stays put.
+          const k = Math.max(next.w / from.w, next.h / from.h);
+          for (const [axis, len, side] of [['x', 'w', handle[0]], ['y', 'h', handle[1]]]) {
+            next[len] = from[len] * k;
+            next[axis] = side ? from[axis] : from[axis] + from[len] - next[len];
+          }
+        }
       }
       for (const k in next) next[k] = r3(next[k]);
       onchange(e.id, next);
@@ -84,7 +103,8 @@
   }
 </script>
 
-<div class="stage" bind:clientWidth={boxW} bind:clientHeight={boxH}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="stage" ondragover={(ev) => { if (ev.dataTransfer.types.includes('Files')) ev.preventDefault(); }} ondrop={drop} bind:clientWidth={boxW} bind:clientHeight={boxH}>
   <div class="desk">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <svg bind:this={svg} width={W + RULE + 2 * PAD} height={H + RULE + 2 * PAD} tabindex="0" role="application"
@@ -105,9 +125,10 @@
       <rect class="paper" data-label width={W} height={H} rx={stock.radius * scale} />
       <rect class="safe" x={0.0625 * scale} y={0.0625 * scale} width={W - 0.125 * scale} height={H - 0.125 * scale} />
       <g transform="scale({scale / 72})" class="print">
-        {#each views as v (v.id)}<path d={v.d} />{/each}
+        <Pictures {views} />
+        {#each views.filter((v) => !v.m) as v (v.id)}<path d={v.d} />{/each}
       </g>
-      {#each elements as e (e.id)}
+      {#each layers as e (e.id)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <rect class={["hit", { on: e.id === selected, bad: flagged.has(e.id) }]} data-field={e.field} x={e.x * scale} y={e.y * scale} width={e.w * scale} height={e.h * scale}
           onpointerdown={(ev) => drag(ev, e)} ondblclick={() => { if (e.field === 'text') editing = e.id; }}><title>{nameOf(e)}</title></rect>
@@ -118,7 +139,7 @@
       {/each}
       {#if sel}
         {#each HANDLES as h, i}
-          {#if h.every((v) => v !== 0.5) || (h[0] === 0.5 ? sel.w : sel.h) * scale > 46}
+          {#if h.every((v) => v !== 0.5) || sel.field !== 'image' && (h[0] === 0.5 ? sel.w : sel.h) * scale > 46}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <g class="handle" style="cursor:{CURSOR[i]}-resize" transform="translate({(sel.x + h[0] * sel.w) * scale} {(sel.y + h[1] * sel.h) * scale})" onpointerdown={(ev) => drag(ev, sel, h)}>
               <circle r="11" class="grab" /><circle r="5.5" />
