@@ -441,7 +441,7 @@
         {@render choice('Barcode type', 'symbology', [['code39', 'Code 39'], ['code128', 'Code 128'], ['codabar', 'Codabar']])}
       {:else if sel.field === 'image'}
         <label>Opacity, {Math.round((sel.opacity ?? 1) * 100)}%<input id="f-opacity" type="range" min="5" max="100" step="5" value={Math.round((sel.opacity ?? 1) * 100)} oninput={(ev) => set({ opacity: ev.target.value / 100 }, 'opacity')} /></label>
-        <p class="hint">Images sit behind the text and barcode.</p>
+        <p class="hint">Images sit behind the text and barcode. To pick a field that overlaps another, click the same spot again.</p>
         <button class="gap" onclick={() => choose(true)}>Replace the image…</button>
       {:else}
         <div class="pair">

@@ -14,7 +14,7 @@ use JSON qw( decode_json );
 use C4::Context;
 use Koha::Patrons;
 
-our $VERSION = '0.4.0';
+our $VERSION = '0.4.1';
 
 our $metadata = {
     name            => 'Label Plus',

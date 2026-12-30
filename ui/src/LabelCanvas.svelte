@@ -10,8 +10,15 @@
   const scale = $derived(Math.max(40, Math.min((boxW - RULE - 2 * PAD) / stock.w, (boxH - RULE - 2 * PAD) / stock.h)) * zoom);
   const W = $derived(stock.w * scale), H = $derived(stock.h * scale);
   const sel = $derived(elements.find((e) => e.id === selected));
-  // Images lie behind everything else, so a click finds the text on top first.
-  const layers = $derived(elements.toSorted((a, b) => (b.field === 'image') - (a.field === 'image')));
+  // As printed, images lie behind everything else. The selected field is on top here, so it can always be dragged.
+  const stack = $derived(elements.toSorted((a, b) => (b.field === 'image') - (a.field === 'image')));
+  const layers = $derived(stack.toSorted((a, b) => (a.id === selected) - (b.id === selected)));
+  /** The next field down at this point, going round to the top one again. */
+  function below(e, m) {
+    const r = svg.querySelector('[data-label]').getBoundingClientRect(), x = (m.clientX - r.left) / scale, y = (m.clientY - r.top) / scale;
+    const here = stack.filter((o) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h).reverse();
+    return here[(here.findIndex((o) => o.id === e.id) + 1) % here.length] ?? e;
+  }
   const typing = $derived(elements.find((e) => e.id === editing && e.field === 'text'));
   const start = (node) => { node.focus({ preventScroll: true }); node.select(); };
   const ticks = (len) => Array.from({ length: Math.floor(len * 8 + 0.001) + 1 }, (_, i) => i);
@@ -49,6 +56,7 @@
     if (ev.button) return;
     ev.preventDefault();
     ev.stopPropagation();
+    const again = !handle && e.id === selected && e.field !== 'text';
     onselect(e.id);
     svg.focus({ preventScroll: true });
     const from = { ...e }, x0 = ev.clientX, y0 = ev.clientY;
@@ -96,6 +104,8 @@
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', end);
       removeEventListener('pointercancel', end);
+      // A plain click on the selected field reaches what is under or over it.
+      if (again && !moved && m.type === 'pointerup') onselect(below(e, m).id);
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', end);
