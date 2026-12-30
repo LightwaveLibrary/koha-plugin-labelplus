@@ -22,6 +22,7 @@ use Koha::Plugin::Community::LabelPlus::Lookup;
 use constant MAX_ITEMS => 5000;
 
 my %ASSETS = (
+    'favicon.ico'             => 'image/x-icon',
     'app.js'                  => 'text/javascript; charset=utf-8',
     'index.css'               => 'text/css; charset=utf-8',
     'labelplus_core_bg.wasm'  => 'application/wasm',

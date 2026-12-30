@@ -1,4 +1,5 @@
 <script>
+  import Logo from './Logo.svelte';
   import * as engine from './engine.js';
   import { BOOKS, FIELDS, PRESETS, PROBLEMS, make, nameOf, newId, rescale } from './fields.js';
   import { api, canLabels, demo } from './api.js';
@@ -274,7 +275,7 @@
 {/snippet}
 
 <header>
-  <h1>{#if !demo}<a href="/cgi-bin/koha/tools/tools-home.pl">Koha</a> {/if}Label Plus</h1>
+  <h1>{#if !demo}<a href="/cgi-bin/koha/tools/tools-home.pl">Koha</a> {/if}<Logo /></h1>
   <nav class="seg view" aria-label="Steps">
     <button aria-current={view === 'items' ? 'step' : undefined} onclick={() => (view = 'items')}>Items{list.length ? ` (${list.length.toLocaleString()})` : ''}</button>
     <button aria-current={view === 'label' ? 'step' : undefined} onclick={() => (view = 'label')}>Design</button>

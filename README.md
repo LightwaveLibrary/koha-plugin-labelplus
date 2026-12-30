@@ -1,4 +1,7 @@
-# Label Plus
+<h1><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/label-plus-logo-reversed.svg">
+  <img src="brand/label-plus-logo.svg" alt="Label Plus" width="327" height="48">
+</picture></h1>
 
 Barcode and spine labels for Koha, designed by dragging fields onto the label.
 Add items by scanning, pasting, running a saved report or opening a Koha label batch; design; print.

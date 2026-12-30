@@ -4,6 +4,7 @@
   color-scheme: light dark;
   --bg: light-dark(#fff, #0f1a1c); --ink: light-dark(#10252a, #e6f0f0); --soft: light-dark(#50666b, #a3b9bb);
   --line: light-dark(#cfdcdc, #2f4447); --mat: light-dark(#0f6b74, #0a4148); --chip: light-dark(#dff0ee, #17363a);
+  --mark: light-dark(#0f6b74, #fff); --plus: light-dark(#d97700, #ffb938);
   --hot: light-dark(#d63a1a, #ff8163); --warn: light-dark(#8a5a00, #f0c060);
 }
 :root[data-theme=light] { color-scheme: light }
@@ -91,6 +92,8 @@ main { display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px; border-
 .checks .warn b { color: var(--warn) }
 .ghost { position: fixed; z-index: 9; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 6px; background: #d63a1a; color: #fff; font-weight: 700; pointer-events: none }
 
+h1 { display: flex; align-items: center; gap: 8px }
+.logo { display: block; height: 28px; width: auto }
 h1 a { color: var(--soft); font-weight: 400; margin-right: 6px }
 .printing { grid-template-columns: minmax(0, 1fr) 340px }
 .loading, .refuse { padding: 24px 20px }

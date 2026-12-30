@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Label Plus &rsaquo; Tools &rsaquo; Koha</title>
+<link rel="icon" href="/api/v1/contrib/labelplus/assets/[% version | uri %]/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="stylesheet" href="/api/v1/contrib/labelplus/assets/[% version | uri %]/index.css">
 </head>
 <body>
