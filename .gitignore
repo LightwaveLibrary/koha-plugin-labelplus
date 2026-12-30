@@ -1,0 +1,6 @@
+node_modules/
+target/
+/release/
+/ui/dist/
+/ui/src/core/
+/plugin/Koha/Plugin/Community/LabelPlus/dist/

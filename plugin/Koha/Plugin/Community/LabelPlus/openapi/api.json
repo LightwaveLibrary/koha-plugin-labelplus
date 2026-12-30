@@ -1,0 +1,1295 @@
+{
+  "/assets/{version}/{file}": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#asset",
+      "operationId": "labelplus_asset",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/octet-stream"
+      ],
+      "parameters": [
+        {
+          "name": "version",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "x-mojo-placeholder": "#"
+        },
+        {
+          "name": "file",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "x-mojo-placeholder": "#"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "file"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/items": {
+    "post": {
+      "x-mojo-to": "Community::LabelPlus::Controller#items",
+      "operationId": "labelplus_items",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "barcodes": {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "barcodes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array"
+              },
+              "missing": {
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    }
+  },
+  "/reports": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#reports",
+      "operationId": "labelplus_reports",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "array"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator",
+          "reports": "execute_reports"
+        }
+      }
+    }
+  },
+  "/reports/{report_id}": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#report",
+      "operationId": "labelplus_report",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "report_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator",
+          "reports": "execute_reports"
+        }
+      }
+    }
+  },
+  "/reports/{report_id}/run": {
+    "post": {
+      "x-mojo-to": "Community::LabelPlus::Controller#run_report",
+      "operationId": "labelplus_run_report",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "report_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "params"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array"
+              },
+              "missing": {
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator",
+          "reports": "execute_reports"
+        }
+      }
+    }
+  },
+  "/batches": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#batches",
+      "operationId": "labelplus_batches",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "array"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    }
+  },
+  "/batches/{batch_id}": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#batch",
+      "operationId": "labelplus_batch",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "batch_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array"
+              },
+              "missing": {
+                "type": "array"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    }
+  },
+  "/designs": {
+    "get": {
+      "x-mojo-to": "Community::LabelPlus::Controller#designs",
+      "operationId": "labelplus_designs",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "array"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    },
+    "post": {
+      "x-mojo-to": "Community::LabelPlus::Controller#add_design",
+      "operationId": "labelplus_add_design",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "design": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "name",
+              "design"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "OK",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    }
+  },
+  "/designs/{design_id}": {
+    "put": {
+      "x-mojo-to": "Community::LabelPlus::Controller#update_design",
+      "operationId": "labelplus_update_design",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "design_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "design": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "name",
+              "design"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    },
+    "delete": {
+      "x-mojo-to": "Community::LabelPlus::Controller#delete_design",
+      "operationId": "labelplus_delete_design",
+      "tags": [
+        "labelplus"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "parameters": [
+        {
+          "name": "design_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "OK"
+        },
+        "400": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Problem",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": {
+          "tools": "label_creator"
+        }
+      }
+    }
+  }
+}

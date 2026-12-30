@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="[% LANG | html %]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label Plus &rsaquo; Tools &rsaquo; Koha</title>
+<link rel="stylesheet" href="/api/v1/contrib/labelplus/assets/[% version | uri %]/index.css">
+</head>
+<body>
+<div id="app" data-api="/api/v1/contrib/labelplus" data-can-labels="[% can_labels | html %]" data-can-reports="[% can_reports | html %]"><p class="loading">Loading Label Plus… If this message stays, ask your Koha administrator to restart Plack, which finishes installing the plugin.</p></div>
+<script type="module" src="/api/v1/contrib/labelplus/assets/[% version | uri %]/app.js"></script>
+</body>
+</html>
